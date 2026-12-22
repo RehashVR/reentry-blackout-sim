@@ -1,2 +1,1 @@
-def main() -> None:
-    print("Hello from reentry-blackout-sim!")
+"""reentry-blackout-sim: screening toolkit for radio blackout during planetary atmospheric re-entry."""
