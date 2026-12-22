@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+      - name: Set up uv and Python 3.11
+        uses: astral-sh/setup-uv@v4
+        with:
+          python-version: "3.11"
+      - name: Sync dependencies
+        run: uv sync --dev
+      - name: Lint with ruff
+        run: uv run ruff check .
+      - name: Run pytest
+        run: uv run pytest
+      - name: Run blackout sweep example
+        run: uv run python examples/blackout_sweep.py
+      - name: CLI smoke test (baseline exits 1)
+        run: |
+          set +e
+          uv run reentry-blackout-sim --config configs/default_leo_capsule.yaml
+          rc=$?
+          set -e
+          test "$rc" -eq 1
